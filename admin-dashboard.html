@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Admin Dashboard - Hardware Store inventory management and control panel">
+    <meta name="keywords" content="admin dashboard, inventory management, hardware store, analytics">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="admin-dashboard.css">
+    <title>Admin Dashboard - Hardware Store POS System</title>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">🏢</div>
+            <div class="sidebar-tagline">Admin Panel</div>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="index.html" class="nav-link" style="justify-content: flex-start;">🏠 Back to POS</a>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link active" data-section="dashboard">📊 Dashboard</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-section="inventory">📦 Inventory</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-section="add-product">➕ Add Product</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-section="sales">💰 Sales</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-section="analytics">📈 Analytics</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-section="settings">⚙️ Settings</button>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <button class="logout-btn" id="logoutBtn">🚪 Logout</button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="welcome-text">
+                <h2>Welcome, <span id="adminUsername">Admin</span></h2>
+                <p>Manage your hardware store inventory securely</p>
+            </div>
+            <div class="user-info">
+                <div class="datetime-display">
+                    <div id="currentDate">Loading...</div>
+                    <div id="currentTime" style="font-size: 12px; color: #999;">Loading...</div>
+                </div>
+                <div class="user-avatar" id="userAvatar">A</div>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <h2 class="section-title">📊 Dashboard Overview</h2>
+            
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Products</div>
+                    <div class="stat-value" id="totalProducts">0</div>
+                    <div class="stat-change">+5% from last week</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Low Stock Items</div>
+                    <div class="stat-value" id="lowStockItems">0</div>
+                    <div class="stat-change negative">Needs attention</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Sales (Today)</div>
+                    <div class="stat-value" id="todaySales">$0</div>
+                    <div class="stat-change">+12% from yesterday</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">System Status</div>
+                    <div class="stat-value" style="color: #27ae60; font-size: 24px;">✓ Online</div>
+                    <div class="stat-change">All systems operational</div>
+                </div>
+            </div>
+
+            <div style="background: #f9fafb; padding: 20px; border-radius: 10px; margin-top: 20px;">
+                <h3 style="margin-bottom: 15px; color: #333;">Quick Actions</h3>
+                <button class="nav-link" data-section="add-product" style="background: #667eea; color: white; width: auto;">
+                    ➕ Add New Product
+                </button>
+                <button class="nav-link" data-section="inventory" style="background: #3498db; color: white; width: auto; margin-top: 10px;">
+                    📋 View All Inventory
+                </button>
+            </div>
+        </section>
+
+        <!-- Inventory Section -->
+        <section id="inventory" class="section">
+            <h2 class="section-title">📦 Inventory Management</h2>
+            
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product Name</th>
+                            <th>SKU</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTable">
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 40px; color: #999;">
+                                No products added yet. Go to "Add Product" to get started.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Add Product Section -->
+        <section id="add-product" class="section">
+            <h2 class="section-title">➕ Add New Product</h2>
+            
+            <div class="alert alert-info" id="productAlert"></div>
+
+            <form id="productForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productName">Product Name *</label>
+                        <input type="text" id="productName" placeholder="e.g., 10mm Hammer" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productSKU">SKU (Stock Keeping Unit) *</label>
+                        <input type="text" id="productSKU" placeholder="e.g., HAM-001" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productCategory">Category *</label>
+                        <select id="productCategory" required>
+                            <option value="">Select Category</option>
+                            <option value="Tools">Tools</option>
+                            <option value="Hardware">Hardware</option>
+                            <option value="Paint">Paint</option>
+                            <option value="Lumber">Lumber</option>
+                            <option value="Electrical">Electrical</option>
+                            <option value="Plumbing">Plumbing</option>
+                            <option value="Safety">Safety Equipment</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="productPrice">Price ($) *</label>
+                        <input type="number" id="productPrice" placeholder="0.00" step="0.01" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productStock">Initial Stock *</label>
+                        <input type="number" id="productStock" placeholder="0" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productReorder">Reorder Level *</label>
+                        <input type="number" id="productReorder" placeholder="10" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="productDescription">Description</label>
+                    <textarea id="productDescription" placeholder="Enter product description..." rows="4"></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary">✓ Add Product to Inventory</button>
+            </form>
+        </section>
+
+        <!-- Sales Section -->
+        <section id="sales" class="section">
+            <h2 class="section-title">💰 Sales Overview</h2>
+            
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Today's Revenue</div>
+                    <div class="stat-value">$2,450</div>
+                    <div class="stat-change">From 24 transactions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">This Week</div>
+                    <div class="stat-value">$15,890</div>
+                    <div class="stat-change">+8% vs last week</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">This Month</div>
+                    <div class="stat-value">$45,320</div>
+                    <div class="stat-change">+15% vs last month</div>
+                </div>
+            </div>
+
+            <p style="color: #999; margin-top: 20px;">
+                📊 Detailed sales reports and analytics are available in the Analytics section.
+            </p>
+        </section>
+
+        <!-- Analytics Section -->
+        <section id="analytics" class="section">
+            <h2 class="section-title">📈 Analytics & Reports</h2>
+            
+            <div style="background: #f9fafb; padding: 40px; border-radius: 10px; text-align: center;">
+                <h3 style="color: #667eea; margin-bottom: 10px;">📊 Sales Chart</h3>
+                <p style="color: #999; margin-bottom: 20px;">Charts and detailed analytics will be displayed here</p>
+                
+                <div style="background: white; padding: 30px; border-radius: 8px; border: 2px dashed #e0e0e0;">
+                    <div style="font-size: 48px; margin-bottom: 10px;">📈</div>
+                    <p style="color: #999;">Analytics feature coming soon...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Settings Section -->
+        <section id="settings" class="section">
+            <h2 class="section-title">⚙️ Settings</h2>
+            
+            <h3 style="margin-top: 30px; margin-bottom: 20px; font-size: 16px; color: #667eea;">Account Settings</h3>
+            
+            <div class="settings-item">
+                <div>
+                    <strong>Current Username:</strong>
+                    <p style="color: #999; font-size: 13px; margin-top: 5px;" id="displayUsername">admin</p>
+                </div>
+            </div>
+
+            <div class="settings-item">
+                <div>
+                    <strong>Last Login:</strong>
+                    <p style="color: #999; font-size: 13px; margin-top: 5px;" id="lastLogin">Just now</p>
+                </div>
+            </div>
+
+            <div class="settings-item">
+                <div>
+                    <strong>Session Status:</strong>
+                    <p style="color: #27ae60; font-size: 13px; margin-top: 5px;">✓ Active & Secure</p>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 30px; margin-bottom: 20px; font-size: 16px; color: #667eea;">System Settings</h3>
+
+            <div class="settings-item">
+                <span>Enable Notifications</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="settings-item">
+                <span>Low Stock Alerts</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="settings-item">
+                <span>Daily Summary Email</span>
+                <label class="toggle-switch">
+                    <input type="checkbox">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #f0f0f0;">
+                <h3 style="margin-bottom: 15px; font-size: 16px; color: #667eea;">Change Password</h3>
+                <div class="form-group">
+                    <label for="currentPassword">Current Password</label>
+                    <input type="password" id="currentPassword" placeholder="Enter current password">
+                </div>
+                <div class="form-group">
+                    <label for="newPassword">New Password</label>
+                    <input type="password" id="newPassword" placeholder="Enter new password">
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm New Password</label>
+                    <input type="password" id="confirmPassword" placeholder="Confirm new password">
+                </div>
+                <button class="btn-primary">🔄 Update Password</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="admin-dashboard.js"></script>
+</body>
+</html>

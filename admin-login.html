@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Admin login - Secure access to Hardware Store inventory management system">
+    <meta name="keywords" content="admin, login, inventory, management, hardware store">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="admin-login.css">
+    <title>Admin Login - Hardware Store POS System</title>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo-section">
+            <div class="logo-icon">🔐</div>
+            <h1>Admin Login</h1>
+            <p>Hardware Store Management System</p>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+        <div class="success-message" id="successMessage"></div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input 
+                    type="text" 
+                    id="username" 
+                    placeholder="Enter your admin username"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+
+            <div class="form-group password-toggle">
+                <label for="password">Password</label>
+                <input 
+                    type="password" 
+                    id="password" 
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+                <button type="button" class="toggle-btn" id="togglePassword">Show</button>
+            </div>
+
+            <button type="submit" class="login-btn" id="loginBtn">Login to Dashboard</button>
+        </form>
+
+        <div class="security-badge">Secure Connection
+        </div>
+
+        <div class="footer-text">
+            Only authorized administrators can access this area.<br>
+            Unauthorized access attempts will be logged.
+        </div>
+
+        <div class="back-link">
+            <a href="index.html">← Back to POS System</a>
+        </div>
+    </div>
+
+    <script src="admin-login.js"></script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="index.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <title>Hardware Store POS System</title>
+</head>
+<body>
+    <div class="container">
+    <div class="header">
+            <h1>⚒️ Hardware Store POS</h1>
+            <div class="header-info">
+                <button class="shortcuts-btn" id="shortcutsBtn" title="Keyboard Shortcuts (F1)">
+                    ⌨️ Shortcuts
+                </button>
+                <button class="inventory-btn" onclick="window.location.href='admin-login.html'" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); box-shadow: 0 8px 20px rgba(231, 76, 60, 0.3);">🔐 Admin</button>
+                <div class="datetime">
+                    <div id="currentDate"></div>
+                    <div id="currentTime"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="products-section">
+            <h2>Products</h2>
+            <div class="search-controls">
+                <input type="text" class="search-box" id="searchBox" placeholder="Search products...">
+                <button class="barcode-btn" id="barcodeBtn" title="Scan Barcode (F2)">
+                    📱 Scan Barcode
+                </button>
+            </div>
+            
+            <div class="category-filters">
+                <button class="category-btn active" data-category="all">All Products</button>
+                <button class="category-btn" data-category="tools">Tools</button>
+                <button class="category-btn" data-category="materials">Materials</button>
+                <button class="category-btn" data-category="fasteners">Fasteners</button>
+                <button class="category-btn" data-category="electrical">Electrical</button>
+            </div>
+
+            <!-- Quick Product Buttons -->
+            <div class="quick-products">
+                <h3>Quick Add (Alt+1-5)</h3>
+                <div class="quick-buttons">
+                    <button class="quick-btn" onclick="addToCart(1)" title="Hammer (Alt+1)">🔨 Hammer</button>
+                    <button class="quick-btn" onclick="addToCart(2)" title="Screwdriver Set (Alt+2)">🔧 Screwdriver</button>
+                    <button class="quick-btn" onclick="addToCart(3)" title="Wrench Set (Alt+3)">🔩 Wrench Set</button>
+                    <button class="quick-btn" onclick="addToCart(4)" title="Drill Bit Set (Alt+4)">🪚 Drill Bits</button>
+                    <button class="quick-btn" onclick="addToCart(5)" title="Measuring Tape (Alt+5)">📏 Tape</button>
+                </div>
+            </div>
+
+            <div class="products-grid" id="productsGrid"></div>
+        </div>
+
+        <div class="cart-section">
+            <h2>Shopping Cart</h2>
+            <div class="cart-items" id="cartItems">
+                <div class="cart-empty">Your cart is empty</div>
+            </div>
+
+            <div class="cart-totals">
+                <div class="total-row subtotal">
+                    Subtotal: <span id="subtotal">₵0.00</span>
+                </div>
+                <div class="total-row grand-total">
+                    Total: <span id="total">₵0.00</span>
+                </div>
+            </div>
+
+            <div class="checkout-section">
+                <button class="checkout-btn" id="checkoutBtn" disabled>Checkout</button>
+                <button class="clear-btn" id="clearCartBtn">Clear Cart</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="receiptModal">
+        <div class="modal-content">
+            <div class="modal-header">Receipt</div>
+            <div class="receipt" id="receiptContent"></div>
+            <div class="modal-buttons">
+                <button class="print-btn" onclick="window.print()">Print</button>
+                <button class="close-btn" onclick="closeReceipt()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barcode Scanner Modal -->
+    <div class="modal" id="barcodeModal">
+        <div class="modal-content barcode-modal">
+            <div class="modal-header">
+                <span>📱 Barcode Scanner</span>
+                <button class="close-btn" onclick="closeBarcodeScanner()">×</button>
+            </div>
+            <div class="scanner-container">
+                <video id="barcodeVideo" autoplay playsinline></video>
+                <canvas id="barcodeCanvas" style="display: none;"></canvas>
+                <div class="scanner-overlay">
+                    <div class="scanner-frame"></div>
+                    <div class="scanner-instructions">
+                        Position barcode within the frame
+                    </div>
+                </div>
+            </div>
+            <div class="scanner-controls">
+                <button class="manual-entry-btn" onclick="showManualBarcodeEntry()">Manual Entry</button>
+                <button class="cancel-btn" onclick="closeBarcodeScanner()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manual Barcode Entry Modal -->
+    <div class="modal" id="manualBarcodeModal">
+        <div class="modal-content small-modal">
+            <div class="modal-header">Manual Barcode Entry</div>
+            <input type="text" id="manualBarcodeInput" placeholder="Enter barcode..." autofocus>
+            <div class="modal-buttons">
+                <button class="primary-btn" onclick="processManualBarcode()">Add Item</button>
+                <button class="cancel-btn" onclick="closeManualBarcodeEntry()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div class="modal" id="shortcutsModal">
+        <div class="modal-content shortcuts-modal">
+            <div class="modal-header">
+                <span>⌨️ Keyboard Shortcuts</span>
+                <button class="close-btn" onclick="closeShortcutsModal()">×</button>
+            </div>
+            <div class="shortcuts-content">
+                <div class="shortcut-group">
+                    <h4>Scanning & Products</h4>
+                    <div class="shortcut-item">
+                        <kbd>F2</kbd>
+                        <span>Open barcode scanner</span>
+                    </div>
+                    <div class="shortcut-item">
+                        <kbd>Alt+1-9</kbd>
+                        <span>Quick add products 1-9</span>
+                    </div>
+                </div>
+
+                <div class="shortcut-group">
+                    <h4>Cart & Checkout</h4>
+                    <div class="shortcut-item">
+                        <kbd>Ctrl+Enter</kbd>
+                        <span>Process checkout</span>
+                    </div>
+                    <div class="shortcut-item">
+                        <kbd>Ctrl+C</kbd>
+                        <span>Clear cart</span>
+                    </div>
+                </div>
+
+                <div class="shortcut-group">
+                    <h4>Navigation</h4>
+                    <div class="shortcut-item">
+                        <kbd>F1</kbd>
+                        <span>Show this help</span>
+                    </div>
+                    <div class="shortcut-item">
+                        <kbd>Tab</kbd>
+                        <span>Navigate through cart items</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="index.js"></script>
+</body>
+</html>
